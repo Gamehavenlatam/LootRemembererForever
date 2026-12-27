@@ -923,7 +923,8 @@ local function BuildQualityFilter(self, scroll)
     dropdown:SetCallback("OnValueChanged", function(_, _, key, checked)
         self.qualityFilters[key] = checked
         C_Timer.After(0, function()
-            if self.currentContainer and self.currentCategory then
+            if LootRememberer.guiState and LootRememberer.guiState.selectedTab == "history"
+                and self.currentContainer and self.currentCategory then
                 self:BuildAccordion(self.currentContainer, self.currentCategory)
             end
         end)

@@ -90,7 +90,13 @@ local function NormalizeDropdownList(items)
                 value = entry.text
             end
             if value ~= nil then
-                map[value] = entry.text or tostring(value)
+                local text = entry.text
+                if text == nil then
+                    text = tostring(value)
+                elseif type(text) ~= "string" and type(text) ~= "number" then
+                    text = tostring(text)
+                end
+                map[value] = text
                 tinsert(order, value)
             end
         end
@@ -111,7 +117,11 @@ local function NormalizeDropdownList(items)
         return type(a) == "number"
     end)
     for _, key in ipairs(keys) do
-        map[key] = items[key]
+        local value = items[key]
+        if type(value) ~= "string" and type(value) ~= "number" then
+            value = tostring(value or key)
+        end
+        map[key] = value
         tinsert(order, key)
     end
 
@@ -618,8 +628,10 @@ function LootRememberer:InitMinimapIcon()
             if button == "RightButton" then
                 self:ShowRecords()
                 self:SelectTab("options")
+            elseif self.guiContainer and self.guiContainer:IsVisible() then
+                self.guiContainer:Hide()
             else
-                self:ToggleRecordsWindow()
+                self:ShowRecords()
             end
         end,
         OnTooltipShow = function(tooltip)
@@ -1068,6 +1080,12 @@ function LootRememberer:GUIPrepare()
         self.searchInput = nil
         self.manualIDInput = nil
         self.manualModeSelect = nil
+
+        -- Al salir de Historial su contenedor tambien queda liberado.
+        if group ~= "history" and self.History then
+            self.History.currentContainer = nil
+            self.History.accordionGroup = nil
+        end
 
         if group == "history" then
             if self.History and self.History.BuildUI then
@@ -1611,7 +1629,9 @@ function LootRememberer:UpdateRecordRow(row, itemID)
     row.icon:SetImage(ROLL_ICONS[rollMode] or ROLL_ICONS[ROLL_PASS])
 
     row.modeDropdown.frame:Show()
-    if not row.modeDropdown.list then
+    -- Si AceGUI reciclo el desplegable para otro widget, su lista puede ser
+    -- otra (o nil): solo vale si sigue siendo exactamente ROLL_OPTIONS.
+    if row.modeDropdown.list ~= ROLL_OPTIONS then
         row.modeDropdown:SetList(ROLL_OPTIONS, ROLL_OPTION_ORDER)
     end
     row.modeDropdown:SetValue(rollMode)

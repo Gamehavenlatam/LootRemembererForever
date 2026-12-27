@@ -5,7 +5,7 @@
 Port del addon original de 3.3.5a (Bilal Akil) al cliente oficial
 **World of Warcraft: Forever** (beta 1.60.1, interfaz `16001`, API moderna 12.x).
 
-**Versión actual:** `0.5.3-forever`
+**Versión actual:** `0.5.4-forever`
 
 ## Qué hace
 
@@ -50,6 +50,24 @@ Port del addon original de 3.3.5a (Bilal Akil) al cliente oficial
 
 Tambien se protegen los valores "secretos" de Forever/Midnight con
 `issecretvalue()` antes de compararlos o usarlos como clave.
+
+## Cambios de la version 0.5.4-forever
+
+- Corregidos los errores de AceGUI al abrir las pestanas **Registros** y
+  **Opciones** (`bad argument #1 to 'SetText'` y `attempt to index field 'list'
+  (a nil value)`). El fallo estaba en como Loot Rememberer usaba los
+  desplegables compartidos de AceGUI, no en AutoBar:
+  - los desplegables de Opciones ahora reciben siempre un mapa
+    `{ valor = texto }` con textos de tipo texto (antes se pasaba una lista de
+    tablas que AceGUI intentaba pintar como texto);
+  - al cambiar de pestana se olvidan las filas de Registros para no seguir
+    usando desplegables que AceGUI ya libero y reciclo para otros widgets;
+  - cada fila de Registros comprueba que su desplegable conserve la lista de
+    decisiones antes de fijar el valor.
+- Evitado que un refresco diferido del filtro de calidad del Historial se
+  ejecute despues de salir de esa pestana.
+- El clic izquierdo en el icono del minimapa abre siempre la pestana Registros
+  (antes podia abrir en Opciones si era la ultima pestana usada).
 
 ## Cambios de la version 0.5.3-forever
 
