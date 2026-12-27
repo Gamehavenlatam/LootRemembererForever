@@ -40,39 +40,29 @@ end
 local ROLL_PASS = 0
 local ROLL_NEED = 1
 local ROLL_GREED = 2
-local ROLL_DISENCHANT = 3
-local ROLL_TRANSMOG = 4
 
 local ROLL_ICONS = {
     [ROLL_PASS] = "Interface\\Buttons\\UI-GroupLoot-Pass-Up",
     [ROLL_NEED] = "Interface\\Buttons\\UI-GroupLoot-Dice-Up",
     [ROLL_GREED] = "Interface\\Buttons\\UI-GroupLoot-Coin-Up",
-    [ROLL_DISENCHANT] = "Interface\\Buttons\\UI-GroupLoot-DE-Up",
-    [ROLL_TRANSMOG] = "Interface\\Buttons\\UI-GroupLoot-Coin-Up",
 }
 
 local ROLL_NAMES = {
     [ROLL_PASS] = "Pasar",
     [ROLL_NEED] = "Necesidad",
     [ROLL_GREED] = "Codicia",
-    [ROLL_DISENCHANT] = "Desencantar",
-    [ROLL_TRANSMOG] = "Transmog",
 }
 
 local ROLL_OPTIONS = {
     [ROLL_NEED] = "Necesidad",
     [ROLL_GREED] = "Codicia",
     [ROLL_PASS] = "Pasar",
-    [ROLL_DISENCHANT] = "Desencantar",
-    [ROLL_TRANSMOG] = "Transmog",
 }
 
 local ROLL_OPTION_ORDER = {
     ROLL_NEED,
     ROLL_GREED,
     ROLL_PASS,
-    ROLL_DISENCHANT,
-    ROLL_TRANSMOG,
 }
 
 -- AceGUI Dropdown espera un mapa { valor = texto } y un orden opcional.
@@ -720,7 +710,6 @@ local BUTTON_SPECS = {
     { key = "PassButton", rollMode = ROLL_PASS },
     { key = "NeedButton", rollMode = ROLL_NEED },
     { key = "GreedButton", rollMode = ROLL_GREED },
-    { key = "TransmogButton", rollMode = ROLL_TRANSMOG },
 }
 
 function LootRememberer:CheckStockUI(attempt)
@@ -861,33 +850,19 @@ function LootRememberer:AddManualRecord(itemID, rollMode)
     self:GUIRefreshPagination()
 end
 
-local function NormalizeRollMode(recordedMode, canNeed, canGreed, canDisenchant, canTransmog)
+local function NormalizeRollMode(recordedMode, canNeed, canGreed)
     if recordedMode == ROLL_PASS then
         return ROLL_PASS
     elseif recordedMode == ROLL_NEED then
         if canNeed then return ROLL_NEED end
-        if canGreed and not canTransmog then return ROLL_GREED end
-        if canTransmog then return ROLL_TRANSMOG end
         if canGreed then return ROLL_GREED end
-        return nil
-    elseif recordedMode == ROLL_TRANSMOG then
-        if canTransmog then return ROLL_TRANSMOG end
-        if canGreed then return ROLL_GREED end
-        return nil
-    elseif recordedMode == ROLL_DISENCHANT then
-        if canDisenchant then return ROLL_DISENCHANT end
-        if canGreed and not canTransmog then return ROLL_GREED end
-        if canTransmog then return ROLL_TRANSMOG end
         return nil
     elseif recordedMode == ROLL_GREED then
-        if canGreed and not canTransmog then return ROLL_GREED end
-        if canTransmog then return ROLL_TRANSMOG end
         if canGreed then return ROLL_GREED end
         return nil
     end
-    return recordedMode
+    return nil
 end
-
 function LootRememberer:OnStartLootRoll(_, rollID)
     if not rollID then
         return
@@ -943,8 +918,7 @@ function LootRememberer:OnStartLootRoll(_, rollID)
         end
 
         local recordedMode = record[3]
-        local rollMode = NormalizeRollMode(recordedMode,
-            Plain(canNeed), Plain(canGreed), Plain(canDisenchant), Plain(canTransmog))
+        local rollMode = NormalizeRollMode(recordedMode, Plain(canNeed), Plain(canGreed))
 
         if not rollMode then
             self:PrintToChat("[" .. (record.name or ("objeto " .. itemID)) ..
