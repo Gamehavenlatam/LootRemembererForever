@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: LRF - Loot Rememberer
+## Author: Bilal Akil (port a Forever)
+## Version: 0.5.3-forever
+## Notes: Recuerda tu eleccion de Necesidad/Codicia/Transmog/Pasar para cada objeto y la aplica automaticamente en el siguiente roll. Clic derecho en un boton de roll para guardar la eleccion. Usa /lr para abrir los registros, /lr config para la configuracion y /lr live para activar o desactivar la ventana de roll en vivo.
+## SavedVariables: LootRemembererDB
+## X-Category: Loot
+## IconTexture: Interface\Icons\INV_Misc_Bag_10_Blue
+
+embeds.xml
+Locales\Load_Locales.xml
+Core.lua
+History.lua
+RollsWindow.lua
+LiveRolls.lua
